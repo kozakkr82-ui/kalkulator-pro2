@@ -1,0 +1,2438 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="description" content="Profesjonalny kalkulator wycen instalacji elektrycznych z normami KNR">
+  <meta name="theme-color" content="#1e40af">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Kalkulator Wyceny Elektrycznej PRO</title>
+  <link rel="manifest" href="data:application/json;base64,eyJuYW1lIjoiS2Fsa3VsYXRvciBXeWNlbnkgUFJPIiwic2hvcnRfbmFtZSI6Ild5Y2VueSIsImRpc3BsYXkiOiJzdGFuZGFsb25lIiwiYmFja2dyb3VuZF9jb2xvciI6IiNmZmZmZmYiLCJ0aGVtZV9jb2xvciI6IiMxZTQwYWYifQ==">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+:root {
+      --primary: #1e40af;
+      --primary-dark: #1e3a8a;
+      --primary-light: #3b82f6;
+      --secondary: #059669;
+      --secondary-dark: #047857;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --success: #10b981;
+      --bg-main: #f8fafc;
+      --bg-card: #ffffff;
+      --text-primary: #0f172a;
+      --text-secondary: #64748b;
+      --border: #e2e8f0;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.1);
+      --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1);
+      --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1);
+      --shadow-xl: 0 20px 25px -5px rgba(0,0,0,0.1);
+      --gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      --gradient-success: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg-main);
+      color: var(--text-primary);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    
+    /* ===== LAYOUT ===== */
+    .app-container {
+      display: flex;
+      min-height: 100vh;
+      max-width: 1920px;
+      margin: 0 auto;
+    }
+    
+    /* Sidebar */
+    .sidebar {
+      width: 280px;
+      background: var(--bg-card);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      left: 0;
+      top: 0;
+      height: 100vh;
+      z-index: 100;
+      transition: transform 0.3s ease;
+    }
+    
+    .sidebar.hidden {
+      transform: translateX(-100%);
+    }
+    
+    .sidebar-header {
+      padding: 24px 20px;
+      border-bottom: 1px solid var(--border);
+      background: var(--gradient-primary);
+      color: white;
+    }
+    
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 20px;
+      font-weight: 700;
+    }
+    
+    .logo-icon {
+      width: 40px;
+      height: 40px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+    }
+    
+    .sidebar-nav {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 12px;
+    }
+    
+    .nav-section {
+      margin-bottom: 24px;
+    }
+    
+    .nav-section-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+      padding: 0 12px;
+    }
+    
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-weight: 500;
+      font-size: 14px;
+      color: var(--text-primary);
+      user-select: none;
+      margin-bottom: 4px;
+    }
+    
+    .nav-item:hover {
+      background: var(--bg-main);
+    }
+    
+    .nav-item.active {
+      background: var(--primary);
+      color: white;
+    }
+    
+    .nav-item-icon {
+      font-size: 20px;
+      width: 24px;
+      text-align: center;
+    }
+    
+    /* Main content */
+    .main-content {
+      flex: 1;
+      margin-left: 280px;
+      transition: margin-left 0.3s ease;
+    }
+    
+    .main-content.full {
+      margin-left: 0;
+    }
+    
+    .top-bar {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    
+    .top-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    
+    .menu-toggle {
+      display: none;
+      width: 40px;
+      height: 40px;
+      border: none;
+      background: none;
+      cursor: pointer;
+      font-size: 24px;
+      color: var(--text-primary);
+    }
+    
+    .page-title {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    
+    .top-bar-actions {
+      display: flex;
+      gap: 12px;
+    }
+    
+    .btn {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      user-select: none;
+      touch-action: manipulation;
+    }
+    
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+    
+    .btn-primary:hover {
+      background: var(--primary-dark);
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-md);
+    }
+    
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+    
+    .btn-secondary {
+      background: var(--bg-main);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+    }
+    
+    .btn-secondary:hover {
+      background: var(--border);
+    }
+    
+    .btn-success {
+      background: var(--success);
+      color: white;
+    }
+    
+    .btn-success:hover {
+      background: var(--secondary-dark);
+    }
+    
+    .btn-danger {
+      background: var(--danger);
+      color: white;
+    }
+    
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 13px;
+    }
+    
+    .content {
+      padding: 32px;
+      max-width: 1600px;
+    }
+    
+    /* Cards */
+    .card {
+      background: var(--bg-card);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+    
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    
+    .card-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    /* Search & Filters */
+    .search-bar {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+    
+    .search-input {
+      flex: 1;
+      min-width: 250px;
+      padding: 12px 16px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+    
+    .search-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.1);
+    }
+    
+    /* Categories Grid */
+    .categories-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+    
+    .category-card {
+      background: var(--gradient-primary);
+      color: white;
+      padding: 20px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s;
+      text-align: center;
+      user-select: none;
+      border: none;
+      box-shadow: var(--shadow-sm);
+    }
+    
+    .category-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-lg);
+    }
+    
+    .category-card:active {
+      transform: translateY(-2px);
+    }
+    
+    .category-icon {
+      font-size: 36px;
+      margin-bottom: 8px;
+      display: block;
+    }
+    
+    .category-name {
+      font-weight: 600;
+      font-size: 14px;
+    }
+    
+    /* Materials Table */
+    .materials-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+    }
+    
+    .materials-table thead {
+      background: var(--bg-main);
+    }
+    
+    .materials-table th {
+      padding: 12px 16px;
+      text-align: left;
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--text-secondary);
+      border-bottom: 2px solid var(--border);
+    }
+    
+    .materials-table td {
+      padding: 16px;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+    }
+    
+    .materials-table tbody tr {
+      transition: background 0.2s;
+    }
+    
+    .materials-table tbody tr:hover {
+      background: var(--bg-main);
+    }
+    
+    .material-name {
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+    
+    .material-knr {
+      color: var(--text-secondary);
+      font-size: 12px;
+      display: block;
+      margin-top: 4px;
+    }
+    
+    .material-price {
+      font-weight: 600;
+      color: var(--success);
+    }
+    
+    /* Estimate */
+    .estimate-container {
+      background: var(--bg-main);
+      border-radius: 12px;
+      padding: 24px;
+      margin-top: 32px;
+    }
+    
+    .estimate-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+    
+    .estimate-items {
+      background: white;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 24px;
+    }
+    
+    .estimate-item {
+      display: grid;
+      grid-template-columns: 3fr 100px 100px 120px 80px 60px;
+      gap: 16px;
+      padding: 12px;
+      border-bottom: 1px solid var(--border);
+      align-items: center;
+      font-size: 14px;
+    }
+    
+    .estimate-item:last-child {
+      border-bottom: none;
+    }
+    
+    .qty-input {
+      width: 80px;
+      padding: 8px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    
+    .qty-input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+    
+    .remove-btn {
+      width: 32px;
+      height: 32px;
+      border: none;
+      background: var(--danger);
+      color: white;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+    
+    .remove-btn:hover {
+      background: #dc2626;
+      transform: scale(1.1);
+    }
+    
+    /* Summary */
+    .estimate-summary {
+      background: white;
+      border-radius: 8px;
+      padding: 24px;
+    }
+    
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 0;
+      font-size: 16px;
+    }
+    
+    .summary-row.total {
+      border-top: 2px solid var(--border);
+      margin-top: 12px;
+      padding-top: 20px;
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--success);
+    }
+    
+    .summary-label {
+      color: var(--text-secondary);
+    }
+    
+    .summary-value {
+      font-weight: 600;
+    }
+    
+    /* Actions Bar */
+    .actions-bar {
+      display: flex;
+      gap: 12px;
+      margin-top: 24px;
+      flex-wrap: wrap;
+    }
+    
+    /* Settings Panel */
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+    }
+    
+    .form-group {
+      margin-bottom: 20px;
+    }
+    
+    .form-label {
+      display: block;
+      font-weight: 600;
+      font-size: 14px;
+      margin-bottom: 8px;
+      color: var(--text-primary);
+    }
+    
+    .form-input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+    
+    .form-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.1);
+    }
+    
+    .form-select {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+      background: white;
+      cursor: pointer;
+    }
+    
+    /* Templates */
+    .templates-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 20px;
+    }
+    
+    .template-card {
+      background: white;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    
+    .template-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-lg);
+    }
+    
+    .template-name {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--text-primary);
+    }
+    
+    .template-description {
+      color: var(--text-secondary);
+      font-size: 14px;
+      margin-bottom: 16px;
+    }
+    
+    .template-items-count {
+      display: inline-block;
+      padding: 6px 12px;
+      background: var(--bg-main);
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--primary);
+    }
+    
+    /* History */
+    .history-list {
+      display: grid;
+      gap: 16px;
+    }
+    
+    .history-item {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .history-item:hover {
+      border-color: var(--primary);
+      box-shadow: var(--shadow-md);
+    }
+    
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    
+    .history-date {
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    
+    .history-total {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--success);
+    }
+    
+    .history-details {
+      color: var(--text-secondary);
+      font-size: 14px;
+    }
+    
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-secondary);
+    }
+    
+    .empty-state-icon {
+      font-size: 64px;
+      margin-bottom: 16px;
+      opacity: 0.5;
+    }
+    
+    .empty-state-text {
+      font-size: 16px;
+    }
+    
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 20px;
+    }
+    
+    .modal-overlay.active {
+      display: flex;
+    }
+    
+    .modal {
+      background: white;
+      border-radius: 16px;
+      max-width: 600px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-xl);
+    }
+    
+    .modal-header {
+      padding: 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .modal-title {
+      font-size: 20px;
+      font-weight: 700;
+    }
+    
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      border: none;
+      background: none;
+      font-size: 24px;
+      cursor: pointer;
+      color: var(--text-secondary);
+      border-radius: 6px;
+      transition: all 0.2s;
+    }
+    
+    .modal-close:hover {
+      background: var(--bg-main);
+      color: var(--text-primary);
+    }
+    
+    .modal-body {
+      padding: 24px;
+    }
+    
+    .modal-footer {
+      padding: 24px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 12px;
+      justify-content: flex-end;
+    }
+    
+    /* Toast Notifications */
+    .toast-container {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 2000;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    
+    .toast {
+      background: white;
+      padding: 16px 20px;
+      border-radius: 8px;
+      box-shadow: var(--shadow-xl);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 300px;
+      animation: slideIn 0.3s ease;
+      border-left: 4px solid var(--success);
+    }
+    
+    .toast.error {
+      border-left-color: var(--danger);
+    }
+    
+    .toast-icon {
+      font-size: 24px;
+    }
+    
+    .toast-message {
+      flex: 1;
+      font-weight: 500;
+    }
+    
+    @keyframes slideIn {
+      from {
+        transform: translateX(400px);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+    
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .sidebar {
+        transform: translateX(-100%);
+      }
+      
+      .sidebar.visible {
+        transform: translateX(0);
+      }
+      
+      .main-content {
+        margin-left: 0;
+      }
+      
+      .menu-toggle {
+        display: block;
+      }
+      
+      .estimate-item {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+      
+      .categories-grid {
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      }
+    }
+    
+    @media (max-width: 640px) {
+      .content {
+        padding: 16px;
+      }
+      
+      .card {
+        padding: 16px;
+      }
+      
+      .top-bar {
+        padding: 12px 16px;
+      }
+      
+      .page-title {
+        font-size: 18px;
+      }
+      
+      .materials-table {
+        font-size: 12px;
+      }
+      
+      .materials-table th,
+      .materials-table td {
+        padding: 8px;
+      }
+      
+      .actions-bar {
+        flex-direction: column;
+      }
+      
+      .btn {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+    
+    /* Print Styles */
+    @media print {
+      .sidebar,
+      .top-bar,
+      .actions-bar,
+      .btn {
+        display: none !important;
+      }
+      
+      .main-content {
+        margin-left: 0;
+      }
+      
+      .card {
+        box-shadow: none;
+        border: 1px solid #ddd;
+        page-break-inside: avoid;
+      }
+    }
+    
+    /* Loading */
+    .loading {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 3px solid rgba(255,255,255,0.3);
+      border-radius: 50%;
+      border-top-color: white;
+      animation: spin 0.8s linear infinite;
+    }
+    
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    
+    .page {
+      display: none;
+    }
+    
+    .page.active {
+      display: block;
+    }
+    
+    .badge {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    
+    .badge-primary {
+      background: var(--primary);
+      color: white;
+    }
+    
+    .badge-success {
+      background: var(--success);
+      color: white;
+    }  </style>
+</head>
+<body>
+<!-- Sidebar -->
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <div class="logo-icon">⚡</div>
+        <div>
+          <div style="font-size: 20px;">Wyceny PRO</div>
+          <div style="font-size: 12px; opacity: 0.9;">Visteco</div>
+        </div>
+      </div>
+    </div>
+    
+    <nav class="sidebar-nav">
+      <div class="nav-section">
+        <div class="nav-section-title">Główne</div>
+        <div class="nav-item active" data-page="new-estimate">
+          <span class="nav-item-icon">📝</span>
+          <span>Nowa wycena</span>
+        </div>
+        <div class="nav-item" data-page="templates">
+          <span class="nav-item-icon">📋</span>
+          <span>Szablony</span>
+        </div>
+        <div class="nav-item" data-page="history">
+          <span class="nav-item-icon">📊</span>
+          <span>Historia</span>
+        </div>
+      </div>
+      
+      <div class="nav-section">
+        <div class="nav-section-title">Narzędzia</div>
+        <div class="nav-item" data-page="cable-calculator">
+          <span class="nav-item-icon">📏</span>
+          <span>Kalkulator kabli</span>
+        </div>
+        <div class="nav-item" data-page="materials">
+          <span class="nav-item-icon">🔍</span>
+          <span>Baza materiałów</span>
+        </div>
+      </div>
+      
+      <div class="nav-section">
+        <div class="nav-section-title">Ustawienia</div>
+        <div class="nav-item" data-page="company-settings">
+          <span class="nav-item-icon">🏢</span>
+          <span>Dane firmy</span>
+        </div>
+        <div class="nav-item" data-page="pricing-settings">
+          <span class="nav-item-icon">💰</span>
+          <span>Ceny i narzuty</span>
+        </div>
+      </div>
+    </nav>
+  </div>
+  
+  <!-- Main Content -->
+  <div class="main-content" id="mainContent">
+    
+    <!-- Top Bar -->
+    <div class="top-bar">
+      <div class="top-bar-left">
+        <button class="menu-toggle" id="menuToggle">☰</button>
+        <h1 class="page-title" id="pageTitle">Nowa wycena</h1>
+      </div>
+      <div class="top-bar-actions">
+        <button class="btn btn-secondary btn-sm" onclick="app.clearEstimate()">
+          <span>🗑️</span>
+          <span>Wyczyść</span>
+        </button>
+        <button class="btn btn-success btn-sm" onclick="app.saveEstimate()">
+          <span>💾</span>
+          <span>Zapisz</span>
+        </button>
+      </div>
+    </div>
+    
+    <!-- Pages Container -->
+    <div class="content">
+      
+      <!-- NEW ESTIMATE PAGE -->
+      <div class="page active" id="page-new-estimate">
+        
+        <!-- Categories -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">
+              <span>🏗️</span>
+              <span>Wybierz kategorię materiałów</span>
+            </h2>
+          </div>
+          
+          <div class="search-bar">
+            <input type="text" class="search-input" id="materialSearch" placeholder="🔍 Szukaj materiału...">
+          </div>
+          
+          <div class="categories-grid" id="categoriesGrid">
+            <!-- Categories will be loaded here -->
+          </div>
+        </div>
+        
+        <!-- Materials List -->
+        <div class="card" id="materialsCard" style="display: none;">
+          <div class="card-header">
+            <h2 class="card-title" id="categoryTitle">Materiały</h2>
+          </div>
+          
+          <table class="materials-table">
+            <thead>
+              <tr>
+                <th>Nazwa</th>
+                <th>Jedn.</th>
+                <th>Cena</th>
+                <th>KNR</th>
+                <th>Robocizna (h)</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="materialsTableBody">
+              <!-- Materials will be loaded here -->
+            </tbody>
+          </table>
+        </div>
+        
+        <!-- Estimate -->
+        <div class="estimate-container" id="estimateContainer" style="display: none;">
+          <div class="estimate-header">
+            <h2 style="font-size: 20px; font-weight: 700;">📋 Twoja wycena</h2>
+          </div>
+          
+          <div class="estimate-items" id="estimateItems">
+            <!-- Estimate items will be loaded here -->
+          </div>
+          
+          <div class="estimate-summary" id="estimateSummary">
+            <!-- Summary will be loaded here -->
+          </div>
+          
+          <div class="actions-bar">
+            <button class="btn btn-primary" onclick="app.exportToExcel()">
+              <span>📊</span>
+              <span>Export Excel</span>
+            </button>
+            <button class="btn btn-primary" onclick="app.exportToPDF()">
+              <span>📄</span>
+              <span>Export PDF</span>
+            </button>
+            <button class="btn btn-secondary" onclick="window.print()">
+              <span>🖨️</span>
+              <span>Drukuj</span>
+            </button>
+            <button class="btn btn-secondary" onclick="app.emailEstimate()">
+              <span>📧</span>
+              <span>Wyślij email</span>
+            </button>
+          </div>
+        </div>
+        
+      </div>
+      
+      <!-- TEMPLATES PAGE -->
+      <div class="page" id="page-templates">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">
+              <span>📋</span>
+              <span>Szablony projektów</span>
+            </h2>
+          </div>
+          
+          <div class="templates-grid" id="templatesGrid">
+            <!-- Templates will be loaded here -->
+          </div>
+        </div>
+      </div>
+      
+      <!-- HISTORY PAGE -->
+      <div class="page" id="page-history">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">
+              <span>📊</span>
+              <span>Historia wycen</span>
+            </h2>
+          </div>
+          
+          <div class="history-list" id="historyList">
+            <!-- History will be loaded here -->
+          </div>
+        </div>
+      </div>
+      
+      <!-- CABLE CALCULATOR PAGE -->
+      <div class="page" id="page-cable-calculator">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">
+              <span>📏</span>
+              <span>Kalkulator długości kabli</span>
+            </h2>
+          </div>
+          
+          <p style="color: var(--text-secondary); margin-bottom: 20px;">
+            Narysuj trasę kabla, a aplikacja obliczy długość automatycznie.
+          </p>
+          
+          <canvas id="cableCanvas" width="800" height="600" style="border: 2px solid var(--border); border-radius: 8px; cursor: crosshair; max-width: 100%;"></canvas>
+          
+          <div style="margin-top: 20px; display: flex; gap: 12px; flex-wrap: wrap;">
+            <button class="btn btn-primary" onclick="cableCalc.clearCanvas()">Wyczyść</button>
+            <button class="btn btn-secondary" onclick="cableCalc.undo()">Cofnij</button>
+            <div style="padding: 12px; background: var(--bg-main); border-radius: 8px; font-weight: 600;">
+              Długość: <span id="cableLength">0</span> metrów
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- MATERIALS DATABASE PAGE -->
+      <div class="page" id="page-materials">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">
+              <span>🔍</span>
+              <span>Baza materiałów</span>
+            </h2>
+          </div>
+          
+          <div class="search-bar">
+            <input type="text" class="search-input" id="materialsDbSearch" placeholder="Szukaj w bazie...">
+          </div>
+          
+          <div id="materialsDbList">
+            <!-- Full materials database -->
+          </div>
+        </div>
+      </div>
+      
+      <!-- COMPANY SETTINGS PAGE -->
+      <div class="page" id="page-company-settings">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">
+              <span>🏢</span>
+              <span>Dane firmy</span>
+            </h2>
+          </div>
+          
+          <div class="settings-grid">
+            <div class="form-group">
+              <label class="form-label">Nazwa firmy</label>
+              <input type="text" class="form-input" id="companyName" value="Visteco Sp. z o.o.">
+            </div>
+            
+            <div class="form-group">
+              <label class="form-label">NIP</label>
+              <input type="text" class="form-input" id="companyNIP" placeholder="123-456-78-90">
+            </div>
+            
+            <div class="form-group">
+              <label class="form-label">Adres</label>
+              <input type="text" class="form-input" id="companyAddress" placeholder="ul. Przykładowa 1, 80-000 Gdańsk">
+            </div>
+            
+            <div class="form-group">
+              <label class="form-label">Telefon</label>
+              <input type="text" class="form-input" id="companyPhone" placeholder="+48 123 456 789">
+            </div>
+            
+            <div class="form-group">
+              <label class="form-label">Email</label>
+              <input type="email" class="form-input" id="companyEmail" placeholder="biuro@visteco.pl">
+            </div>
+            
+            <div class="form-group">
+              <label class="form-label">Strona WWW</label>
+              <input type="text" class="form-input" id="companyWebsite" placeholder="www.visteco.pl">
+            </div>
+          </div>
+          
+          <button class="btn btn-primary" onclick="app.saveCompanySettings()">
+            <span>💾</span>
+            <span>Zapisz ustawienia</span>
+          </button>
+        </div>
+      </div>
+      
+      <!-- PRICING SETTINGS PAGE -->
+      <div class="page" id="page-pricing-settings">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">
+              <span>💰</span>
+              <span>Ceny i narzuty</span>
+            </h2>
+          </div>
+          
+          <div class="settings-grid">
+            <div class="form-group">
+              <label class="form-label">Narzut na materiały (%)</label>
+              <input type="number" class="form-input" id="materialMarkup" value="30" min="0" max="200">
+            </div>
+            
+            <div class="form-group">
+              <label class="form-label">Stawka robocizny (zł/h)</label>
+              <input type="number" class="form-input" id="laborRate" value="80" min="0">
+            </div>
+            
+            <div class="form-group">
+              <label class="form-label">VAT (%)</label>
+              <select class="form-select" id="vatRate">
+                <option value="23">23%</option>
+                <option value="8">8%</option>
+                <option value="0">0% (zwolniony)</option>
+              </select>
+            </div>
+            
+            <div class="form-group">
+              <label class="form-label">Rabat ogólny (%)</label>
+              <input type="number" class="form-input" id="discount" value="0" min="0" max="100">
+            </div>
+          </div>
+          
+          <button class="btn btn-primary" onclick="app.savePricingSettings()">
+            <span>💾</span>
+            <span>Zapisz ustawienia</span>
+          </button>
+        </div>
+      </div>
+      
+    </div>
+  </div>
+  
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+  
+  <!-- Modal -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modalTitle">Modal</h3>
+        <button class="modal-close" onclick="app.closeModal()">×</button>
+      </div>
+      <div class="modal-body" id="modalBody">
+        <!-- Content -->
+      </div>
+      <div class="modal-footer" id="modalFooter">
+        <button class="btn btn-secondary" onclick="app.closeModal()">Anuluj</button>
+        <button class="btn btn-primary" id="modalConfirm">Potwierdź</button>
+      </div>
+    </div>
+  </div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  
+  <script>
+// ===== BAZA MATERIAŁÓW =====
+const materialsDatabase = {
+  
+  instalacje_podstawowe: {
+    name: "Instalacje podstawowe",
+    icon: "🔌",
+    items: [
+      { id: "gn_pod_01", name: "Gniazdo wtyczkowe podtynkowe 16A IP20", unit: "szt", price: 85, knr: "KNR 2-02 poz. 01.02.01", labor: 0.25 },
+      { id: "gn_pod_02", name: "Gniazdo wtyczkowe podwójne 16A IP20", unit: "szt", price: 120, knr: "KNR 2-02 poz. 01.02.02", labor: 0.35 },
+      { id: "gn_nat_01", name: "Gniazdo wtyczkowe natynkowe 16A IP44", unit: "szt", price: 95, knr: "KNR 2-02 poz. 01.02.05", labor: 0.20 },
+      { id: "gn_her_01", name: "Gniazdo wtyczkowe hermetyczne IP65", unit: "szt", price: 125, knr: "KNR 2-02 poz. 01.02.06", labor: 0.30 },
+      { id: "wy_pod_01", name: "Wyłącznik pojedynczy podtynkowy", unit: "szt", price: 35, knr: "KNR 2-02 poz. 01.01.01", labor: 0.20 },
+      { id: "wy_sch_01", name: "Wyłącznik schodowy podtynkowy", unit: "szt", price: 45, knr: "KNR 2-02 poz. 01.01.02", labor: 0.22 },
+      { id: "wy_krz_01", name: "Wyłącznik krzyżowy podtynkowy", unit: "szt", price: 55, knr: "KNR 2-02 poz. 01.01.03", labor: 0.22 },
+      { id: "wy_pod_02", name: "Wyłącznik podwójny podtynkowy", unit: "szt", price: 50, knr: "KNR 2-02 poz. 01.01.04", labor: 0.25 },
+      { id: "wy_zmi_01", name: "Wyłącznik zmierzchowy z sondą", unit: "szt", price: 180, knr: "KNR 2-02 poz. 01.03.01", labor: 0.40 },
+      { id: "cz_ruc_01", name: "Czujnik ruchu PIR 180° IP20", unit: "szt", price: 145, knr: "KNR 2-02 poz. 01.03.02", labor: 0.35 },
+      { id: "cz_ruc_02", name: "Czujnik ruchu PIR 360° IP44", unit: "szt", price: 195, knr: "KNR 2-02 poz. 01.03.03", labor: 0.40 },
+    ]
+  },
+
+  rozdzielnie: {
+    name: "Rozdzielnie i tablice",
+    icon: "📊",
+    items: [
+      { id: "roz_12p", name: "Rozdzielnia podtynkowa 12-mod IP40", unit: "szt", price: 320, knr: "KNR 2-02 poz. 02.01.01", labor: 2.5 },
+      { id: "roz_24p", name: "Rozdzielnia podtynkowa 24-mod IP40", unit: "szt", price: 480, knr: "KNR 2-02 poz. 02.01.02", labor: 3.0 },
+      { id: "roz_36p", name: "Rozdzielnia podtynkowa 36-mod IP40", unit: "szt", price: 650, knr: "KNR 2-02 poz. 02.01.03", labor: 3.5 },
+      { id: "roz_12n", name: "Rozdzielnia natynkowa 12-mod IP65", unit: "szt", price: 380, knr: "KNR 2-02 poz. 02.01.04", labor: 2.0 },
+      { id: "roz_24n", name: "Rozdzielnia natynkowa 24-mod IP65", unit: "szt", price: 520, knr: "KNR 2-02 poz. 02.01.05", labor: 2.5 },
+      { id: "roz_48n", name: "Rozdzielnia natynkowa 48-mod IP65", unit: "szt", price: 890, knr: "KNR 2-02 poz. 02.01.06", labor: 4.0 },
+      { id: "wyp_b16", name: "Wyłącznik nadprądowy B16 1P", unit: "szt", price: 45, knr: "KNR 2-02 poz. 02.02.01", labor: 0.15 },
+      { id: "wyp_b20", name: "Wyłącznik nadprądowy B20 1P", unit: "szt", price: 45, knr: "KNR 2-02 poz. 02.02.01", labor: 0.15 },
+      { id: "wyp_c16", name: "Wyłącznik nadprądowy C16 1P", unit: "szt", price: 45, knr: "KNR 2-02 poz. 02.02.01", labor: 0.15 },
+      { id: "wyp_c25", name: "Wyłącznik nadprądowy C25 3P", unit: "szt", price: 180, knr: "KNR 2-02 poz. 02.02.03", labor: 0.25 },
+      { id: "roz_30m", name: "Wyłącznik różnicowoprądowy 30mA 2P", unit: "szt", price: 220, knr: "KNR 2-02 poz. 02.03.01", labor: 0.30 },
+      { id: "roz_30m_4p", name: "Wyłącznik różnicowoprądowy 30mA 4P", unit: "szt", price: 380, knr: "KNR 2-02 poz. 02.03.02", labor: 0.35 },
+      { id: "prze_10", name: "Ogranicznik przepięć klasa II", unit: "szt", price: 280, knr: "KNR 2-02 poz. 02.04.01", labor: 0.40 },
+    ]
+  },
+
+  oswietlenie: {
+    name: "Oświetlenie",
+    icon: "💡",
+    items: [
+      { id: "led_suf_12", name: "Oprawa LED sufitowa 12W IP20", unit: "szt", price: 150, knr: "KNR 2-02 poz. 03.01.01", labor: 0.40 },
+      { id: "led_suf_18", name: "Oprawa LED sufitowa 18W IP20", unit: "szt", price: 180, knr: "KNR 2-02 poz. 03.01.02", labor: 0.40 },
+      { id: "led_pod_06", name: "Oprawa LED podtynkowa 6W IP20", unit: "szt", price: 120, knr: "KNR 2-02 poz. 03.01.03", labor: 0.45 },
+      { id: "led_pod_12", name: "Oprawa LED podtynkowa 12W IP20", unit: "szt", price: 145, knr: "KNR 2-02 poz. 03.01.04", labor: 0.45 },
+      { id: "pan_60", name: "Panel LED 60x60 40W", unit: "szt", price: 280, knr: "KNR 2-02 poz. 03.02.01", labor: 0.60 },
+      { id: "pan_120", name: "Panel LED 120x30 36W", unit: "szt", price: 320, knr: "KNR 2-02 poz. 03.02.02", labor: 0.65 },
+      { id: "lin_120", name: "Liniowa LED 120cm 36W", unit: "szt", price: 240, knr: "KNR 2-02 poz. 03.03.01", labor: 0.50 },
+      { id: "lin_150", name: "Liniowa LED 150cm 48W", unit: "szt", price: 290, knr: "KNR 2-02 poz. 03.03.02", labor: 0.55 },
+      { id: "pla_20", name: "Plafon LED 20W IP44 łazienka", unit: "szt", price: 160, knr: "KNR 2-02 poz. 03.04.01", labor: 0.45 },
+      { id: "nas_10", name: "Naświetlacz LED 10W IP65", unit: "szt", price: 95, knr: "KNR 2-02 poz. 03.05.01", labor: 0.50 },
+      { id: "nas_20", name: "Naświetlacz LED 20W IP65", unit: "szt", price: 135, knr: "KNR 2-02 poz. 03.05.02", labor: 0.50 },
+      { id: "nas_50", name: "Naświetlacz LED 50W IP65", unit: "szt", price: 220, knr: "KNR 2-02 poz. 03.05.03", labor: 0.60 },
+      { id: "tas_5m", name: "Taśma LED RGB 5m + zasilacz", unit: "kpl", price: 180, knr: "KNR 2-02 poz. 03.06.01", labor: 1.20 },
+    ]
+  },
+
+  przewody_kable: {
+    name: "Przewody i kable",
+    icon: "📏",
+    items: [
+      { id: "ydy_3x15", name: "Przewód YDYp 3x1,5mm²", unit: "mb", price: 8, knr: "KNR 2-02 poz. 04.01.01", labor: 0.05 },
+      { id: "ydy_3x25", name: "Przewód YDYp 3x2,5mm²", unit: "mb", price: 12, knr: "KNR 2-02 poz. 04.01.02", labor: 0.06 },
+      { id: "ydy_3x4", name: "Przewód YDYp 3x4mm²", unit: "mb", price: 18, knr: "KNR 2-02 poz. 04.01.03", labor: 0.07 },
+      { id: "ydy_3x6", name: "Przewód YDYp 3x6mm²", unit: "mb", price: 25, knr: "KNR 2-02 poz. 04.01.04", labor: 0.08 },
+      { id: "ydy_5x15", name: "Przewód YDYp 5x1,5mm²", unit: "mb", price: 12, knr: "KNR 2-02 poz. 04.01.05", labor: 0.06 },
+      { id: "ydy_5x25", name: "Przewód YDYp 5x2,5mm²", unit: "mb", price: 18, knr: "KNR 2-02 poz. 04.01.06", labor: 0.07 },
+      { id: "ydy_5x4", name: "Przewód YDYp 5x4mm²", unit: "mb", price: 28, knr: "KNR 2-02 poz. 04.01.07", labor: 0.08 },
+      { id: "ydp_1x15", name: "Przewód YDYp 1x1,5mm²", unit: "mb", price: 3, knr: "KNR 2-02 poz. 04.01.08", labor: 0.04 },
+      { id: "ydp_1x25", name: "Przewód YDYp 1x2,5mm²", unit: "mb", price: 4, knr: "KNR 2-02 poz. 04.01.09", labor: 0.04 },
+      { id: "yky_4x16", name: "Kabel YKY 4x16mm² ziemny", unit: "mb", price: 45, knr: "KNR 2-02 poz. 04.02.01", labor: 0.15 },
+      { id: "yaky_4x25", name: "Kabel YAKY 4x25mm² aluminium", unit: "mb", price: 38, knr: "KNR 2-02 poz. 04.02.02", labor: 0.15 },
+      { id: "utp_5e", name: "Kabel UTP kat.5e", unit: "mb", price: 2.5, knr: "KNR 2-02 poz. 04.03.01", labor: 0.06 },
+      { id: "utp_6", name: "Kabel UTP kat.6", unit: "mb", price: 3.5, knr: "KNR 2-02 poz. 04.03.02", labor: 0.06 },
+      { id: "ytdy_2x08", name: "Przewód YTDYżo 2x0,8 dzwonek", unit: "mb", price: 2, knr: "KNR 2-02 poz. 04.04.01", labor: 0.04 },
+      { id: "dgs_10", name: "Przewód DGS 1x10mm² uziemiający", unit: "mb", price: 12, knr: "KNR 2-02 poz. 04.05.01", labor: 0.08 },
+    ]
+  },
+
+  puszki_osprzet: {
+    name: "Puszki i osprzęt montażowy",
+    icon: "⚙️",
+    items: [
+      { id: "pus_pod_60", name: "Puszka podtynkowa fi60", unit: "szt", price: 1.5, knr: "KNR 2-02 poz. 05.01.01", labor: 0.10 },
+      { id: "pus_pod_60d", name: "Puszka podtynkowa fi60 podwójna", unit: "szt", price: 2.8, knr: "KNR 2-02 poz. 05.01.02", labor: 0.12 },
+      { id: "pus_nat_85", name: "Puszka natynkowa 85x85", unit: "szt", price: 4, knr: "KNR 2-02 poz. 05.01.03", labor: 0.08 },
+      { id: "rur_16", name: "Rura elektroinstalacyjna fi16", unit: "mb", price: 2, knr: "KNR 2-02 poz. 05.02.01", labor: 0.08 },
+      { id: "rur_20", name: "Rura elektroinstalacyjna fi20", unit: "mb", price: 2.5, knr: "KNR 2-02 poz. 05.02.02", labor: 0.09 },
+      { id: "rur_25", name: "Rura elektroinstalacyjna fi25", unit: "mb", price: 3.5, knr: "KNR 2-02 poz. 05.02.03", labor: 0.10 },
+      { id: "kor_40x25", name: "Korytko kablowe 40x25", unit: "mb", price: 12, knr: "KNR 2-02 poz. 05.03.01", labor: 0.15 },
+      { id: "kor_60x40", name: "Korytko kablowe 60x40", unit: "mb", price: 18, knr: "KNR 2-02 poz. 05.03.02", labor: 0.18 },
+      { id: "kor_100x60", name: "Korytko kablowe 100x60", unit: "mb", price: 28, knr: "KNR 2-02 poz. 05.03.03", labor: 0.22 },
+    ]
+  },
+
+  domofony_monitoring: {
+    name: "Domofony i monitoring",
+    icon: "📹",
+    items: [
+      { id: "dom_aud_1", name: "Domofon audio 1-rodzinny", unit: "kpl", price: 380, knr: "KNR 2-02 poz. 06.01.01", labor: 3.0 },
+      { id: "dom_vid_1", name: "Wideodomofon 7'' 1-rodzinny", unit: "kpl", price: 850, knr: "KNR 2-02 poz. 06.01.02", labor: 4.0 },
+      { id: "dom_vid_ip", name: "Wideodomofon IP WiFi", unit: "kpl", price: 1200, knr: "KNR 2-02 poz. 06.01.03", labor: 5.0 },
+      { id: "kam_ip_2", name: "Kamera IP 2MPx kopułkowa", unit: "szt", price: 280, knr: "KNR 2-02 poz. 06.02.01", labor: 1.5 },
+      { id: "kam_ip_4", name: "Kamera IP 4MPx tubowa", unit: "szt", price: 420, knr: "KNR 2-02 poz. 06.02.02", labor: 1.8 },
+      { id: "rej_4k", name: "Rejestrator IP 4-kanałowy", unit: "szt", price: 650, knr: "KNR 2-02 poz. 06.03.01", labor: 2.5 },
+      { id: "rej_8k", name: "Rejestrator IP 8-kanałowy", unit: "szt", price: 980, knr: "KNR 2-02 poz. 06.03.02", labor: 3.0 },
+      { id: "zas_12v", name: "Zasilacz buforowy 12V/5A", unit: "szt", price: 180, knr: "KNR 2-02 poz. 06.04.01", labor: 0.8 },
+    ]
+  },
+
+  automatyka: {
+    name: "Automatyka i sterowanie",
+    icon: "🏠",
+    items: [
+      { id: "prz_wir_01", name: "Przekaźnik WiFi 1-kanałowy", unit: "szt", price: 85, knr: "KNR 2-02 poz. 07.01.01", labor: 0.40 },
+      { id: "prz_wir_02", name: "Przekaźnik WiFi 2-kanałowy", unit: "szt", price: 120, knr: "KNR 2-02 poz. 07.01.02", labor: 0.50 },
+      { id: "ter_pok", name: "Termostat pokojowy WiFi", unit: "szt", price: 180, knr: "KNR 2-02 poz. 07.02.01", labor: 0.60 },
+      { id: "kon_rol", name: "Kontroler rolet WiFi", unit: "szt", price: 150, knr: "KNR 2-02 poz. 07.03.01", labor: 0.80 },
+      { id: "czuj_og", name: "Czujnik zalania wodą", unit: "szt", price: 120, knr: "KNR 2-02 poz. 07.04.01", labor: 0.30 },
+      { id: "czuj_dym", name: "Czujnik dymu optyczny", unit: "szt", price: 65, knr: "KNR 2-02 poz. 07.04.02", labor: 0.25 },
+      { id: "czuj_czad", name: "Czujnik czadu CO", unit: "szt", price: 95, knr: "KNR 2-02 poz. 07.04.03", labor: 0.25 },
+    ]
+  }
+
+};
+const projectTemplates = {
+  
+  dom_jednorodzinny: {
+    name: "Dom jednorodzinny 120m²",
+    description: "Kompletna instalacja elektryczna domu z ogrzewaniem elektrycznym",
+    items: [
+      { materialId: "roz_36p", quantity: 1 },
+      { materialId: "roz_24p", quantity: 1 },
+      { materialId: "wyp_b16", quantity: 8 },
+      { materialId: "wyp_c16", quantity: 6 },
+      { materialId: "wyp_c25", quantity: 2 },
+      { materialId: "roz_30m", quantity: 4 },
+      { materialId: "prze_10", quantity: 1 },
+      { materialId: "gn_pod_01", quantity: 35 },
+      { materialId: "gn_pod_02", quantity: 8 },
+      { materialId: "gn_her_01", quantity: 4 },
+      { materialId: "wy_pod_01", quantity: 25 },
+      { materialId: "wy_sch_01", quantity: 12 },
+      { materialId: "wy_krz_01", quantity: 4 },
+      { materialId: "cz_ruc_01", quantity: 6 },
+      { materialId: "led_pod_12", quantity: 18 },
+      { materialId: "pan_60", quantity: 8 },
+      { materialId: "pla_20", quantity: 3 },
+      { materialId: "nas_20", quantity: 4 },
+      { materialId: "ydy_3x15", quantity: 450 },
+      { materialId: "ydy_3x25", quantity: 280 },
+      { materialId: "ydy_5x15", quantity: 120 },
+      { materialId: "dom_vid_1", quantity: 1 },
+      { materialId: "ter_pok", quantity: 5 },
+    ]
+  },
+
+  mieszkanie_2pok: {
+    name: "Mieszkanie 2-pokojowe 50m²",
+    description: "Instalacja elektryczna mieszkania w bloku",
+    items: [
+      { materialId: "roz_24p", quantity: 1 },
+      { materialId: "wyp_b16", quantity: 4 },
+      { materialId: "wyp_c16", quantity: 3 },
+      { materialId: "roz_30m", quantity: 2 },
+      { materialId: "gn_pod_01", quantity: 18 },
+      { materialId: "gn_pod_02", quantity: 4 },
+      { materialId: "wy_pod_01", quantity: 12 },
+      { materialId: "wy_sch_01", quantity: 6 },
+      { materialId: "led_pod_12", quantity: 8 },
+      { materialId: "pan_60", quantity: 3 },
+      { materialId: "pla_20", quantity: 1 },
+      { materialId: "ydy_3x15", quantity: 180 },
+      { materialId: "ydy_3x25", quantity: 120 },
+    ]
+  },
+
+  biuro_100m: {
+    name: "Biuro 100m²",
+    description: "Instalacja biurowa z siecią komputerową",
+    items: [
+      { materialId: "roz_48n", quantity: 1 },
+      { materialId: "wyp_b16", quantity: 12 },
+      { materialId: "wyp_c16", quantity: 8 },
+      { materialId: "roz_30m_4p", quantity: 4 },
+      { materialId: "prze_10", quantity: 1 },
+      { materialId: "gn_pod_01", quantity: 45 },
+      { materialId: "gn_pod_02", quantity: 12 },
+      { materialId: "pan_60", quantity: 20 },
+      { materialId: "lin_120", quantity: 8 },
+      { materialId: "utp_6", quantity: 500 },
+      { materialId: "ydy_3x25", quantity: 350 },
+      { materialId: "kam_ip_4", quantity: 4 },
+      { materialId: "rej_4k", quantity: 1 },
+    ]
+  }
+
+};
+
+// Export dla użycia w aplikacji
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = { materialsDatabase, projectTemplates };
+// ===== APLIKACJA =====
+// ===== KALKULATOR WYCEN ELEKTRYCZNYCH - GŁÓWNA LOGIKA =====
+
+// Globalna aplikacja
+const app = {
+  // Stan aplikacji
+  state: {
+    currentEstimate: [],
+    estimateId: null,
+    settings: {
+      company: {
+        name: 'Visteco Sp. z o.o.',
+        nip: '',
+        address: '',
+        phone: '',
+        email: '',
+        website: ''
+      },
+      pricing: {
+        materialMarkup: 30,
+        laborRate: 80,
+        vatRate: 23,
+        discount: 0
+      }
+    },
+    currentCategory: null
+  },
+
+  // Inicjalizacja
+  init() {
+    console.log('🚀 Inicjalizacja aplikacji...');
+    
+    // Załaduj ustawienia
+    this.loadSettings();
+    
+    // Render kategorii
+    this.renderCategories();
+    
+    // Render szablonów
+    this.renderTemplates();
+    
+    // Załaduj historię
+    this.renderHistory();
+    
+    // Event listenery
+    this.setupEventListeners();
+    
+    // Kalkulator kabli
+    if (typeof cableCalc !== 'undefined') {
+      cableCalc.init();
+    }
+    
+    console.log('✅ Aplikacja gotowa!');
+  },
+
+  // Event listeners
+  setupEventListeners() {
+    // Navigation
+    document.querySelectorAll('.nav-item').forEach(item => {
+      item.addEventListener('click', (e) => {
+        const page = item.dataset.page;
+        this.navigateTo(page);
+      });
+    });
+
+    // Menu toggle (mobile)
+    const menuToggle = document.getElementById('menuToggle');
+    const sidebar = document.getElementById('sidebar');
+    if (menuToggle) {
+      menuToggle.addEventListener('click', () => {
+        sidebar.classList.toggle('visible');
+      });
+    }
+
+    // Material search
+    const materialSearch = document.getElementById('materialSearch');
+    if (materialSearch) {
+      materialSearch.addEventListener('input', (e) => {
+        this.filterMaterials(e.target.value);
+      });
+    }
+
+    // Settings inputs
+    this.bindSettingsInputs();
+  },
+
+  // Nawigacja
+  navigateTo(pageName) {
+    // Ukryj wszystkie strony
+    document.querySelectorAll('.page').forEach(page => {
+      page.classList.remove('active');
+    });
+
+    // Pokaż wybraną
+    const page = document.getElementById(`page-${pageName}`);
+    if (page) {
+      page.classList.add('active');
+    }
+
+    // Update nav items
+    document.querySelectorAll('.nav-item').forEach(item => {
+      item.classList.remove('active');
+      if (item.dataset.page === pageName) {
+        item.classList.add('active');
+      }
+    });
+
+    // Update page title
+    const titles = {
+      'new-estimate': 'Nowa wycena',
+      'templates': 'Szablony',
+      'history': 'Historia',
+      'cable-calculator': 'Kalkulator kabli',
+      'materials': 'Baza materiałów',
+      'company-settings': 'Dane firmy',
+      'pricing-settings': 'Ceny i narzuty'
+    };
+    document.getElementById('pageTitle').textContent = titles[pageName] || 'Wyceny PRO';
+
+    // Zamknij sidebar na mobile
+    if (window.innerWidth < 1024) {
+      document.getElementById('sidebar').classList.remove('visible');
+    }
+  },
+
+  // Render kategorii
+  renderCategories() {
+    const grid = document.getElementById('categoriesGrid');
+    if (!grid) return;
+
+    grid.innerHTML = '';
+    
+    Object.keys(materialsDatabase).forEach(categoryKey => {
+      const category = materialsDatabase[categoryKey];
+      
+      const card = document.createElement('button');
+      card.className = 'category-card';
+      card.innerHTML = `
+        <span class="category-icon">${category.icon}</span>
+        <div class="category-name">${category.name}</div>
+        <div style="font-size: 12px; opacity: 0.9; margin-top: 4px;">${category.items.length} pozycji</div>
+      `;
+      
+      card.addEventListener('click', () => {
+        this.showCategoryMaterials(categoryKey);
+      });
+      
+      grid.appendChild(card);
+    });
+  },
+
+  // Pokaż materiały z kategorii
+  showCategoryMaterials(categoryKey) {
+    this.state.currentCategory = categoryKey;
+    const category = materialsDatabase[categoryKey];
+    
+    const card = document.getElementById('materialsCard');
+    const title = document.getElementById('categoryTitle');
+    const tbody = document.getElementById('materialsTableBody');
+    
+    title.innerHTML = `${category.icon} ${category.name}`;
+    tbody.innerHTML = '';
+    
+    category.items.forEach(material => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>
+          <div class="material-name">${material.name}</div>
+          <span class="material-knr">${material.knr}</span>
+        </td>
+        <td>${material.unit}</td>
+        <td class="material-price">${material.price.toFixed(2)} zł</td>
+        <td>${material.knr.split(' ').pop()}</td>
+        <td>${material.labor} h</td>
+        <td>
+          <button class="btn btn-primary btn-sm" onclick="app.addToEstimate('${material.id}')">
+            + Dodaj
+          </button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+    
+    card.style.display = 'block';
+    card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  },
+
+  // Dodaj do wyceny
+  addToEstimate(materialId) {
+    // Znajdź materiał
+    let material = null;
+    let categoryKey = null;
+    
+    for (const [key, category] of Object.entries(materialsDatabase)) {
+      const found = category.items.find(m => m.id === materialId);
+      if (found) {
+        material = found;
+        categoryKey = key;
+        break;
+      }
+    }
+    
+    if (!material) {
+      this.showToast('Nie znaleziono materiału', 'error');
+      return;
+    }
+    
+    // Sprawdź czy już jest w wycenie
+    const existing = this.state.currentEstimate.find(item => item.materialId === materialId);
+    
+    if (existing) {
+      existing.quantity += 1;
+    } else {
+      this.state.currentEstimate.push({
+        materialId: material.id,
+        name: material.name,
+        unit: material.unit,
+        price: material.price,
+        quantity: 1,
+        labor: material.labor,
+        knr: material.knr,
+        category: categoryKey
+      });
+    }
+    
+    this.updateEstimate();
+    this.showToast(`Dodano: ${material.name}`, 'success');
+  },
+
+  // Usuń z wyceny
+  removeFromEstimate(index) {
+    this.state.currentEstimate.splice(index, 1);
+    this.updateEstimate();
+    this.showToast('Usunięto pozycję', 'success');
+  },
+
+  // Aktualizuj ilość
+  updateQuantity(index, quantity) {
+    const qty = parseInt(quantity) || 1;
+    if (qty < 1) return;
+    
+    this.state.currentEstimate[index].quantity = qty;
+    this.updateEstimate();
+  },
+
+  // Przelicz i wyświetl wycenę
+  updateEstimate() {
+    const container = document.getElementById('estimateContainer');
+    const itemsDiv = document.getElementById('estimateItems');
+    const summaryDiv = document.getElementById('estimateSummary');
+    
+    if (this.state.currentEstimate.length === 0) {
+      container.style.display = 'none';
+      return;
+    }
+    
+    container.style.display = 'block';
+    
+    // Renderuj pozycje
+    itemsDiv.innerHTML = `
+      <div class="estimate-item" style="font-weight: 600; background: var(--bg-main); border-bottom: 2px solid var(--border);">
+        <div>Nazwa</div>
+        <div>Ilość</div>
+        <div>Cena jedn.</div>
+        <div>Wartość</div>
+        <div>Robocizna</div>
+        <div></div>
+      </div>
+    `;
+    
+    this.state.currentEstimate.forEach((item, index) => {
+      const itemTotal = item.price * item.quantity;
+      const laborCost = item.labor * item.quantity * this.state.settings.pricing.laborRate;
+      
+      const div = document.createElement('div');
+      div.className = 'estimate-item';
+      div.innerHTML = `
+        <div>
+          <div style="font-weight: 500;">${item.name}</div>
+          <div style="font-size: 12px; color: var(--text-secondary); margin-top: 2px;">${item.knr}</div>
+        </div>
+        <div>
+          <input type="number" class="qty-input" value="${item.quantity}" min="1" 
+                 onchange="app.updateQuantity(${index}, this.value)">
+          ${item.unit}
+        </div>
+        <div style="font-weight: 600;">${item.price.toFixed(2)} zł</div>
+        <div style="font-weight: 600; color: var(--success);">${itemTotal.toFixed(2)} zł</div>
+        <div style="color: var(--text-secondary);">
+          ${item.labor}h × ${item.quantity} = ${laborCost.toFixed(2)} zł
+        </div>
+        <div>
+          <button class="remove-btn" onclick="app.removeFromEstimate(${index})">×</button>
+        </div>
+      `;
+      itemsDiv.appendChild(div);
+    });
+    
+    // Oblicz sumy
+    const totals = this.calculateTotals();
+    
+    // Renderuj podsumowanie
+    summaryDiv.innerHTML = `
+      <div class="summary-row">
+        <span class="summary-label">Materiały netto:</span>
+        <span class="summary-value">${totals.materialsNet.toFixed(2)} zł</span>
+      </div>
+      <div class="summary-row">
+        <span class="summary-label">Narzut (${this.state.settings.pricing.materialMarkup}%):</span>
+        <span class="summary-value">${totals.markup.toFixed(2)} zł</span>
+      </div>
+      <div class="summary-row">
+        <span class="summary-label">Robocizna (${totals.totalLaborHours.toFixed(2)}h × ${this.state.settings.pricing.laborRate} zł/h):</span>
+        <span class="summary-value">${totals.labor.toFixed(2)} zł</span>
+      </div>
+      <div class="summary-row">
+        <span class="summary-label">Netto razem:</span>
+        <span class="summary-value">${totals.netTotal.toFixed(2)} zł</span>
+      </div>
+      ${this.state.settings.pricing.discount > 0 ? `
+        <div class="summary-row">
+          <span class="summary-label">Rabat (${this.state.settings.pricing.discount}%):</span>
+          <span class="summary-value" style="color: var(--danger);">-${totals.discount.toFixed(2)} zł</span>
+        </div>
+      ` : ''}
+      <div class="summary-row">
+        <span class="summary-label">VAT (${this.state.settings.pricing.vatRate}%):</span>
+        <span class="summary-value">${totals.vat.toFixed(2)} zł</span>
+      </div>
+      <div class="summary-row total">
+        <span>SUMA BRUTTO:</span>
+        <span>${totals.grossTotal.toFixed(2)} zł</span>
+      </div>
+    `;
+    
+    // Scroll do wyceny
+    setTimeout(() => {
+      container.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    }, 100);
+  },
+
+  // Oblicz sumy
+  calculateTotals() {
+    const materialsNet = this.state.currentEstimate.reduce((sum, item) => 
+      sum + (item.price * item.quantity), 0
+    );
+    
+    const markup = materialsNet * (this.state.settings.pricing.materialMarkup / 100);
+    
+    const totalLaborHours = this.state.currentEstimate.reduce((sum, item) => 
+      sum + (item.labor * item.quantity), 0
+    );
+    const labor = totalLaborHours * this.state.settings.pricing.laborRate;
+    
+    const netTotal = materialsNet + markup + labor;
+    
+    const discount = netTotal * (this.state.settings.pricing.discount / 100);
+    const afterDiscount = netTotal - discount;
+    
+    const vat = afterDiscount * (this.state.settings.pricing.vatRate / 100);
+    const grossTotal = afterDiscount + vat;
+    
+    return {
+      materialsNet,
+      markup,
+      labor,
+      totalLaborHours,
+      netTotal,
+      discount,
+      vat,
+      grossTotal
+    };
+  },
+
+  // Zapisz wycenę
+  saveEstimate() {
+    if (this.state.currentEstimate.length === 0) {
+      this.showToast('Dodaj pozycje do wyceny!', 'error');
+      return;
+    }
+    
+    const id = this.state.estimateId || Date.now().toString();
+    const totals = this.calculateTotals();
+    
+    const estimate = {
+      id,
+      date: new Date().toISOString(),
+      items: this.state.currentEstimate,
+      totals,
+      settings: JSON.parse(JSON.stringify(this.state.settings))
+    };
+    
+    // Zapisz w localStorage
+    const estimates = this.getEstimates();
+    const existingIndex = estimates.findIndex(e => e.id === id);
+    
+    if (existingIndex >= 0) {
+      estimates[existingIndex] = estimate;
+    } else {
+      estimates.push(estimate);
+    }
+    
+    localStorage.setItem('estimates', JSON.stringify(estimates));
+    this.state.estimateId = id;
+    
+    this.showToast('Wycena zapisana!', 'success');
+    this.renderHistory();
+  },
+
+  // Pobierz zapisane wyceny
+  getEstimates() {
+    try {
+      return JSON.parse(localStorage.getItem('estimates') || '[]');
+    } catch {
+      return [];
+    }
+  },
+
+  // Wyczyść wycenę
+  clearEstimate() {
+    if (this.state.currentEstimate.length === 0) return;
+    
+    if (confirm('Czy na pewno chcesz wyczyścić wycenę?')) {
+      this.state.currentEstimate = [];
+      this.state.estimateId = null;
+      this.updateEstimate();
+      this.showToast('Wycena wyczyszczona', 'success');
+    }
+  },
+
+  // Załaduj wycenę z historii
+  loadEstimate(id) {
+    const estimates = this.getEstimates();
+    const estimate = estimates.find(e => e.id === id);
+    
+    if (!estimate) {
+      this.showToast('Nie znaleziono wyceny', 'error');
+      return;
+    }
+    
+    this.state.currentEstimate = estimate.items;
+    this.state.estimateId = estimate.id;
+    this.updateEstimate();
+    this.navigateTo('new-estimate');
+    this.showToast('Wczytano wycenę', 'success');
+  },
+
+  // Render historii
+  renderHistory() {
+    const list = document.getElementById('historyList');
+    if (!list) return;
+    
+    const estimates = this.getEstimates().sort((a, b) => 
+      new Date(b.date) - new Date(a.date)
+    );
+    
+    if (estimates.length === 0) {
+      list.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-state-icon">📋</div>
+          <div class="empty-state-text">Brak zapisanych wycen</div>
+        </div>
+      `;
+      return;
+    }
+    
+    list.innerHTML = '';
+    
+    estimates.forEach(estimate => {
+      const date = new Date(estimate.date);
+      const dateStr = date.toLocaleDateString('pl-PL', { 
+        year: 'numeric', 
+        month: 'long', 
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+      
+      const div = document.createElement('div');
+      div.className = 'history-item';
+      div.innerHTML = `
+        <div class="history-header">
+          <div>
+            <div class="history-date">📅 ${dateStr}</div>
+            <div class="history-details">${estimate.items.length} pozycji</div>
+          </div>
+          <div class="history-total">${estimate.totals.grossTotal.toFixed(2)} zł</div>
+        </div>
+        <div style="display: flex; gap: 8px; margin-top: 12px;">
+          <button class="btn btn-primary btn-sm" onclick="app.loadEstimate('${estimate.id}')">
+            📝 Wczytaj
+          </button>
+          <button class="btn btn-secondary btn-sm" onclick="app.deleteEstimate('${estimate.id}')">
+            🗑️ Usuń
+          </button>
+        </div>
+      `;
+      list.appendChild(div);
+    });
+  },
+
+  // Usuń wycenę
+  deleteEstimate(id) {
+    if (!confirm('Czy na pewno chcesz usunąć tę wycenę?')) return;
+    
+    const estimates = this.getEstimates().filter(e => e.id !== id);
+    localStorage.setItem('estimates', JSON.stringify(estimates));
+    this.renderHistory();
+    this.showToast('Wycena usunięta', 'success');
+  },
+
+  // Render szablonów
+  renderTemplates() {
+    const grid = document.getElementById('templatesGrid');
+    if (!grid) return;
+    
+    grid.innerHTML = '';
+    
+    Object.entries(projectTemplates).forEach(([key, template]) => {
+      const card = document.createElement('div');
+      card.className = 'template-card';
+      card.innerHTML = `
+        <div class="template-name">${template.name}</div>
+        <div class="template-description">${template.description}</div>
+        <div class="template-items-count">📦 ${template.items.length} pozycji</div>
+      `;
+      
+      card.addEventListener('click', () => {
+        this.loadTemplate(key);
+      });
+      
+      grid.appendChild(card);
+    });
+  },
+
+  // Załaduj szablon
+  loadTemplate(templateKey) {
+    const template = projectTemplates[templateKey];
+    if (!template) return;
+    
+    this.state.currentEstimate = [];
+    
+    template.items.forEach(templateItem => {
+      // Znajdź materiał
+      for (const category of Object.values(materialsDatabase)) {
+        const material = category.items.find(m => m.id === templateItem.materialId);
+        if (material) {
+          this.state.currentEstimate.push({
+            materialId: material.id,
+            name: material.name,
+            unit: material.unit,
+            price: material.price,
+            quantity: templateItem.quantity,
+            labor: material.labor,
+            knr: material.knr
+          });
+          break;
+        }
+      }
+    });
+    
+    this.updateEstimate();
+    this.navigateTo('new-estimate');
+    this.showToast(`Załadowano szablon: ${template.name}`, 'success');
+  },
+
+  // Export do Excel
+  exportToExcel() {
+    if (this.state.currentEstimate.length === 0) {
+      this.showToast('Dodaj pozycje do wyceny!', 'error');
+      return;
+    }
+    
+    const totals = this.calculateTotals();
+    
+    // Przygotuj dane
+    const data = [];
+    
+    // Nagłówek
+    data.push([this.state.settings.company.name]);
+    data.push([`Wycena z dnia: ${new Date().toLocaleDateString('pl-PL')}`]);
+    data.push([]);
+    
+    // Tabela pozycji
+    data.push(['Lp.', 'Nazwa', 'Jedn.', 'Ilość', 'Cena jedn.', 'Wartość', 'KNR', 'Robocizna']);
+    
+    this.state.currentEstimate.forEach((item, index) => {
+      const itemTotal = item.price * item.quantity;
+      const laborCost = item.labor * item.quantity * this.state.settings.pricing.laborRate;
+      
+      data.push([
+        index + 1,
+        item.name,
+        item.unit,
+        item.quantity,
+        `${item.price.toFixed(2)} zł`,
+        `${itemTotal.toFixed(2)} zł`,
+        item.knr,
+        `${laborCost.toFixed(2)} zł`
+      ]);
+    });
+    
+    // Podsumowanie
+    data.push([]);
+    data.push(['', '', '', '', '', 'Materiały netto:', '', `${totals.materialsNet.toFixed(2)} zł`]);
+    data.push(['', '', '', '', '', `Narzut (${this.state.settings.pricing.materialMarkup}%):`, '', `${totals.markup.toFixed(2)} zł`]);
+    data.push(['', '', '', '', '', 'Robocizna:', '', `${totals.labor.toFixed(2)} zł`]);
+    data.push(['', '', '', '', '', 'Netto razem:', '', `${totals.netTotal.toFixed(2)} zł`]);
+    if (this.state.settings.pricing.discount > 0) {
+      data.push(['', '', '', '', '', `Rabat (${this.state.settings.pricing.discount}%):`, '', `-${totals.discount.toFixed(2)} zł`]);
+    }
+    data.push(['', '', '', '', '', `VAT (${this.state.settings.pricing.vatRate}%):`, '', `${totals.vat.toFixed(2)} zł`]);
+    data.push(['', '', '', '', '', 'SUMA BRUTTO:', '', `${totals.grossTotal.toFixed(2)} zł`]);
+    
+    // Utwórz workbook
+    const ws = XLSX.utils.aoa_to_sheet(data);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Wycena');
+    
+    // Pobierz plik
+    const date = new Date().toISOString().split('T')[0];
+    XLSX.writeFile(wb, `wycena-${date}.xlsx`);
+    
+    this.showToast('Wyeksportowano do Excel!', 'success');
+  },
+
+  // Export do PDF
+  exportToPDF() {
+    window.print();
+    this.showToast('Użyj opcji "Zapisz jako PDF" w oknie drukowania', 'success');
+  },
+
+  // Wyślij emailem
+  emailEstimate() {
+    if (this.state.currentEstimate.length === 0) {
+      this.showToast('Dodaj pozycje do wyceny!', 'error');
+      return;
+    }
+    
+    const totals = this.calculateTotals();
+    
+    let body = `Wycena instalacji elektrycznej\n\n`;
+    body += `${this.state.settings.company.name}\n`;
+    body += `Data: ${new Date().toLocaleDateString('pl-PL')}\n\n`;
+    
+    body += `Pozycje:\n`;
+    this.state.currentEstimate.forEach((item, i) => {
+      body += `${i+1}. ${item.name} - ${item.quantity} ${item.unit} × ${item.price} zł = ${(item.price * item.quantity).toFixed(2)} zł\n`;
+    });
+    
+    body += `\nSuma brutto: ${totals.grossTotal.toFixed(2)} zł\n`;
+    
+    const subject = `Wycena instalacji elektrycznej - ${new Date().toLocaleDateString('pl-PL')}`;
+    
+    window.location.href = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  },
+
+  // Ustawienia
+  loadSettings() {
+    try {
+      const saved = localStorage.getItem('settings');
+      if (saved) {
+        this.state.settings = JSON.parse(saved);
+        this.applySettings();
+      }
+    } catch (e) {
+      console.error('Błąd ładowania ustawień:', e);
+    }
+  },
+
+  saveSettings() {
+    localStorage.setItem('settings', JSON.stringify(this.state.settings));
+  },
+
+  applySettings() {
+    // Company
+    const fields = ['companyName', 'companyNIP', 'companyAddress', 'companyPhone', 'companyEmail', 'companyWebsite'];
+    fields.forEach(field => {
+      const el = document.getElementById(field);
+      const key = field.replace('company', '').toLowerCase();
+      if (el && this.state.settings.company[key]) {
+        el.value = this.state.settings.company[key];
+      }
+    });
+
+    // Pricing
+    const pricing = ['materialMarkup', 'laborRate', 'vatRate', 'discount'];
+    pricing.forEach(field => {
+      const el = document.getElementById(field);
+      if (el && this.state.settings.pricing[field] !== undefined) {
+        el.value = this.state.settings.pricing[field];
+      }
+    });
+  },
+
+  bindSettingsInputs() {
+    // Company
+    const companyFields = ['companyName', 'companyNIP', 'companyAddress', 'companyPhone', 'companyEmail', 'companyWebsite'];
+    companyFields.forEach(field => {
+      const el = document.getElementById(field);
+      if (el) {
+        el.addEventListener('change', () => {
+          const key = field.replace('company', '').toLowerCase();
+          this.state.settings.company[key] = el.value;
+        });
+      }
+    });
+
+    // Pricing
+    const pricingFields = ['materialMarkup', 'laborRate', 'vatRate', 'discount'];
+    pricingFields.forEach(field => {
+      const el = document.getElementById(field);
+      if (el) {
+        el.addEventListener('change', () => {
+          this.state.settings.pricing[field] = parseFloat(el.value) || 0;
+          this.updateEstimate(); // Przelicz na nowo
+        });
+      }
+    });
+  },
+
+  saveCompanySettings() {
+    this.saveSettings();
+    this.showToast('Dane firmy zapisane!', 'success');
+  },
+
+  savePricingSettings() {
+    this.saveSettings();
+    this.updateEstimate(); // Przelicz wycenę
+    this.showToast('Ustawienia cen zapisane!', 'success');
+  },
+
+  // Filtrowanie materiałów
+  filterMaterials(query) {
+    if (!query) {
+      this.showCategoryMaterials(this.state.currentCategory);
+      return;
+    }
+
+    const tbody = document.getElementById('materialsTableBody');
+    if (!tbody) return;
+
+    tbody.innerHTML = '';
+    let found = 0;
+
+    Object.values(materialsDatabase).forEach(category => {
+      category.items.forEach(material => {
+        if (material.name.toLowerCase().includes(query.toLowerCase()) ||
+            material.knr.toLowerCase().includes(query.toLowerCase())) {
+          
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>
+              <div class="material-name">${material.name}</div>
+              <span class="material-knr">${material.knr}</span>
+            </td>
+            <td>${material.unit}</td>
+            <td class="material-price">${material.price.toFixed(2)} zł</td>
+            <td>${material.knr.split(' ').pop()}</td>
+            <td>${material.labor} h</td>
+            <td>
+              <button class="btn btn-primary btn-sm" onclick="app.addToEstimate('${material.id}')">
+                + Dodaj
+              </button>
+            </td>
+          `;
+          tbody.appendChild(tr);
+          found++;
+        }
+      });
+    });
+
+    document.getElementById('materialsCard').style.display = found > 0 ? 'block' : 'none';
+    document.getElementById('categoryTitle').textContent = `Wyniki wyszukiwania (${found})`;
+  },
+
+  // Toast notifications
+  showToast(message, type = 'success') {
+    const container = document.getElementById('toastContainer');
+    
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+    toast.innerHTML = `
+      <span class="toast-icon">${type === 'success' ? '✅' : '❌'}</span>
+      <span class="toast-message">${message}</span>
+    `;
+    
+    container.appendChild(toast);
+    
+    setTimeout(() => {
+      toast.remove();
+    }, 3000);
+  },
+
+  // Modal
+  showModal(title, body, onConfirm) {
+    document.getElementById('modalTitle').textContent = title;
+    document.getElementById('modalBody').innerHTML = body;
+    document.getElementById('modalConfirm').onclick = () => {
+      onConfirm();
+      this.closeModal();
+    };
+    document.getElementById('modalOverlay').classList.add('active');
+  },
+
+  closeModal() {
+    document.getElementById('modalOverlay').classList.remove('active');
+  }
+};
+
+// ===== KALKULATOR KABLI =====
+const cableCalc = {
+  canvas: null,
+  ctx: null,
+  points: [],
+  isDrawing: false,
+  scale: 10, // 1 piksel = 10cm
+
+  init() {
+    this.canvas = document.getElementById('cableCanvas');
+    if (!this.canvas) return;
+
+    this.ctx = this.canvas.getContext('2d');
+    
+    // Responsywność
+    const updateSize = () => {
+      const container = this.canvas.parentElement;
+      this.canvas.width = Math.min(800, container.clientWidth - 48);
+      this.canvas.height = 600;
+      this.redraw();
+    };
+    
+    updateSize();
+    window.addEventListener('resize', updateSize);
+
+    // Event listeners
+    this.canvas.addEventListener('click', (e) => this.addPoint(e));
+    this.canvas.addEventListener('mousemove', (e) => this.showPreview(e));
+  },
+
+  addPoint(e) {
+    const rect = this.canvas.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    
+    this.points.push({ x, y });
+    this.redraw();
+    this.updateLength();
+  },
+
+  showPreview(e) {
+    if (this.points.length === 0) return;
+    
+    const rect = this.canvas.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    
+    this.redraw();
+    
+    const lastPoint = this.points[this.points.length - 1];
+    
+    this.ctx.strokeStyle = '#94a3b8';
+    this.ctx.setLineDash([5, 5]);
+    this.ctx.beginPath();
+    this.ctx.moveTo(lastPoint.x, lastPoint.y);
+    this.ctx.lineTo(x, y);
+    this.ctx.stroke();
+    this.ctx.setLineDash([]);
+  },
+
+  redraw() {
+    this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    
+    // Siatka
+    this.ctx.strokeStyle = '#e2e8f0';
+    this.ctx.lineWidth = 1;
+    
+    for (let x = 0; x < this.canvas.width; x += 50) {
+      this.ctx.beginPath();
+      this.ctx.moveTo(x, 0);
+      this.ctx.lineTo(x, this.canvas.height);
+      this.ctx.stroke();
+    }
+    
+    for (let y = 0; y < this.canvas.height; y += 50) {
+      this.ctx.beginPath();
+      this.ctx.moveTo(0, y);
+      this.ctx.lineTo(this.canvas.width, y);
+      this.ctx.stroke();
+    }
+    
+    // Linie kabla
+    if (this.points.length > 1) {
+      this.ctx.strokeStyle = '#1e40af';
+      this.ctx.lineWidth = 3;
+      this.ctx.lineCap = 'round';
+      this.ctx.lineJoin = 'round';
+      
+      this.ctx.beginPath();
+      this.ctx.moveTo(this.points[0].x, this.points[0].y);
+      
+      for (let i = 1; i < this.points.length; i++) {
+        this.ctx.lineTo(this.points[i].x, this.points[i].y);
+      }
+      
+      this.ctx.stroke();
+    }
+    
+    // Punkty
+    this.points.forEach((point, i) => {
+      this.ctx.fillStyle = '#10b981';
+      this.ctx.beginPath();
+      this.ctx.arc(point.x, point.y, 6, 0, Math.PI * 2);
+      this.ctx.fill();
+      
+      this.ctx.fillStyle = '#0f172a';
+      this.ctx.font = '12px Inter';
+      this.ctx.fillText(`P${i + 1}`, point.x + 10, point.y - 10);
+    });
+  },
+
+  updateLength() {
+    let totalLength = 0;
+    
+    for (let i = 1; i < this.points.length; i++) {
+      const dx = this.points[i].x - this.points[i-1].x;
+      const dy = this.points[i].y - this.points[i-1].y;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      totalLength += dist;
+    }
+    
+    // Przelicz piksele na metry
+    const meters = (totalLength * this.scale / 100).toFixed(2);
+    document.getElementById('cableLength').textContent = meters;
+  },
+
+  clearCanvas() {
+    this.points = [];
+    this.redraw();
+    this.updateLength();
+  },
+
+  undo() {
+    this.points.pop();
+    this.redraw();
+    this.updateLength();
+  }
+};
+
+};
+
+// Inicjalizacja po załadowaniu DOM
+document.addEventListener('DOMContentLoaded', () => {
+  app.init();
+});
+  </script>
+  
+</body>
+</html>
